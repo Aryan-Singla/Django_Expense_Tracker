@@ -1,0 +1,4 @@
+Notes ->
+
+1. Python me non-empty tuple hamesha True hota hai
+2.  View is responsible for ki CRUD API ko banane ke liye
