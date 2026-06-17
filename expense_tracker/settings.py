@@ -166,7 +166,15 @@ CACHES = {
 
 
 
+# Sentry For Logs
+import sentry_sdk
 
+sentry_sdk.init(
+    dsn="https://dca15c40e5b9e6eb01f049f562eafcf3@o4511556813324288.ingest.us.sentry.io/4511556815093760",
+    # Add data like request headers and IP for users,
+    # see https://docs.sentry.io/platforms/python/data-management/data-collected/ for more info
+    send_default_pii=True,
+)
 
 
 

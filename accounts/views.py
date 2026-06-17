@@ -4,7 +4,7 @@ from accounts.serializers import OTPVerifySerializer
 from rest_framework import mixins, viewsets, permissions, status
 from accounts.models import User
 from accounts.serializers import SignupSerializer
-from accounts.services import generate_and_send_otp, verify_otp
+from accounts.services.services_otp import generate_and_send_otp, verify_otp
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -22,14 +22,13 @@ class AuthViewSet(mixins.CreateModelMixin, viewsets.GenericViewSet):
     # Yaha detail ka matlab ye hai ki hum request me koi id nahi deni hai jaise hu, usually dete hai (expense/1/)
     # Ye action ka kaam ye hai url ka defined endpoint banana
     @action(detail=False, methods=['post'], url_path='signup')
-    
     def signup(self, request):
 
         # Yaha par humne serializer ka ek object banaya fir usse kaha ki mere bhai mere reuested data ke get_serializer function ko bhej diya
         serializer = self.get_serializer(data=request.data)
 
         # Ab serializer data ko validate karega 
-        serializer.is_valid(raise_exception=True)a
+        serializer.is_valid(raise_exception=True)
 
         # Yaha par humne serializer me create function ko call kiya hai or vaha se jo user return hua vo yaha view me user object me aa gaya
         user = serializer.save()
@@ -60,8 +59,14 @@ class AuthViewSet(mixins.CreateModelMixin, viewsets.GenericViewSet):
                 user = User.objects.get(email=email)
                 user.is_active = True
                 user.save()
-                return Response({"message": "Account Verified. You can login now."},
-                                status=status.HTTP_200_OK)
+
+                refresh = RefreshToken.for_user(user)
+                return Response({
+                    "message": "Account Verified.",
+                    "access": str(refresh.access_token),
+                },
+                    status=status.HTTP_200_OK
+                )
             except User.DoesNotExist:
                 return Response({"error": "User not found."}, status=status.HTTP_404_NOT_FOUND)
 
